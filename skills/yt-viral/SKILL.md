@@ -18,6 +18,16 @@ python3 swipe.py collected.json --min 2.0
 
 ## Collecting the input
 
+Feed yt-dlp's output straight in - no conversion step:
+
+```bash
+yt-dlp --flat-playlist -J "https://www.youtube.com/@SomeChannel/shorts" > ch1.json
+python3 swipe.py ch1.json ch2.json ch3.json --shorts --min 2.0
+```
+
+`--shorts` keeps only videos up to 60 seconds, `--long` only the longer ones. Use one or the other: a
+Short's views and a long video's views are different currencies, and one median over both is noise.
+
 You need at least **four videos per channel** or a median means nothing, and the tool will skip the
 channel and tell you it did. Collect them however the user prefers - `yt-dlp --flat-playlist -J`
 against a channel URL is the fastest, the public page works, a manual list works.
@@ -38,6 +48,13 @@ should say so when you present it.
 What to hand back: the top five with their multiples, the formula each used, and the ONE structural
 thing they share. Then the harder line - which of those the user could actually make this week, in
 their voice, with what they have.
+
+## Picking the comparison set (faceless science example)
+
+Six to ten channels in the same format, not the same topic: for a faceless animal-science Shorts
+channel, other faceless Shorts channels explaining one mechanism per video, from under 10k to a few
+hundred thousand subscribers. A single huge channel tells you about its audience, not your niche.
+Collect the last 30 uploads of each so the median is real.
 
 ## The gate
 

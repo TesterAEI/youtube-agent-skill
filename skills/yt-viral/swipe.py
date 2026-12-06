@@ -8,6 +8,14 @@ Input is a list you collected - one object per video:
 
     [{"channel":"Some Channel","title":"...","views":412000,"url":"...","duration":613}, ...]
 
+or yt-dlp's own output, as is - one file per channel or several concatenated, flat or full:
+
+    yt-dlp --flat-playlist -J "https://www.youtube.com/@SomeChannel/shorts" > ch1.json
+    python3 swipe.py ch1.json ch2.json ch3.json
+
+    --shorts / --long   keep only videos up to / over 60 seconds, so Shorts and long videos are
+                        never compared against each other's median
+
 Raw view counts rank channel size, not ideas. A 400k video on a 2M-subscriber channel is a normal
 Tuesday; a 400k video on a channel whose median is 30k is the thing worth studying. So every video
 is scored as a MULTIPLE OF ITS OWN CHANNEL'S MEDIAN, which needs at least four videos per channel
@@ -19,24 +27,49 @@ about the words on screen, not a claim about why the video worked.
 import json, os, re, statistics, sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-FORMULAS = json.load(open(os.path.join(HERE, "..", "yt-script", "hooks.json")))["hooks"]
+with open(os.path.join(HERE, "..", "yt-script", "hooks.json"), encoding="utf-8") as _fh: FORMULAS = json.load(_fh)["hooks"]
+
+sys.path.insert(0, os.path.join(HERE, "..", "yt-script"))
+from hookscore import classify as _classify  # noqa: E402  (one classifier, one tie-break rule)
 
 def classify(title):
-    scored = []
-    for f in FORMULAS:
-        n = sum(1 for p in f["match"] if re.search(p, title, re.I))
-        if n: scored.append((n, f["name"]))
-    scored.sort(reverse=True)
-    return scored[0][1] if scored else "Unclassified"
+    return _classify(title)[0]
+
+def from_ytdlp(d, fallback_channel="?"):
+    """yt-dlp -J output (a playlist with entries, or a single video) -> our rows."""
+    if isinstance(d, dict) and "entries" in d:
+        ch = d.get("channel") or d.get("uploader") or d.get("title") or fallback_channel
+        out = []
+        for e in d.get("entries") or []:
+            if not e: continue
+            if "entries" in e: out += from_ytdlp(e, ch); continue
+            out.append(one(e, ch))
+        return out
+    if isinstance(d, dict) and ("view_count" in d or "views" in d): return [one(d, fallback_channel)]
+    return []
+
+def one(e, ch):
+    return {"channel": e.get("channel") or e.get("uploader") or e.get("playlist_uploader") or ch,
+            "title": e.get("title", ""), "views": e.get("view_count", e.get("views", 0)) or 0,
+            "url": e.get("url") or e.get("webpage_url") or "", "duration": e.get("duration")}
+
+def load_rows(path):
+    d = json.load(open(path, encoding="utf-8"))
+    if isinstance(d, list) and d and isinstance(d[0], dict) and "entries" in d[0]:
+        return [r for x in d for r in from_ytdlp(x)]
+    if isinstance(d, list): return [one(r, r.get("channel", "?")) if "view_count" in r else r for r in d]
+    if "entries" in d or "view_count" in d: return from_ytdlp(d)
+    return d.get("videos", [])
 
 def main():
     a = sys.argv[1:]
     as_json = "--json" in a; a = [x for x in a if x != "--json"]
     lo = float(a[a.index("--min") + 1]) if "--min" in a else 1.5
     files = [x for x in a if not x.startswith("--") and not re.match(r"^[\d.]+$", x)]
-    if not files or not os.path.exists(files[0]): print(__doc__); sys.exit(1)
-    rows = json.load(open(files[0]))
-    if isinstance(rows, dict): rows = rows.get("videos", [])
+    if not files or not all(os.path.exists(f) for f in files): print(__doc__); sys.exit(1)
+    rows = [r for f in files for r in load_rows(f)]
+    if "--shorts" in a: rows = [r for r in rows if r.get("duration") and float(r["duration"]) <= 60]
+    if "--long" in a:   rows = [r for r in rows if not r.get("duration") or float(r["duration"]) > 60]
     by = {}
     for r in rows: by.setdefault(r.get("channel", "?"), []).append(r)
     out, thin = [], []
