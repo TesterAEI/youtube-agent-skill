@@ -3,6 +3,7 @@
 
     python3 deadair.py transcript.srt            # or .vtt, or whisper .json
     python3 deadair.py transcript.srt --floor 0.35 --json
+    python3 deadair.py transcript.srt --min-cut 0.25   # ignore trims shorter than this (default 0.25s)
 
 Finds three things and prints the cuts as a list you can act on, newest problem first:
   DEAD    gaps between spoken cues longer than the floor
@@ -14,8 +15,13 @@ runtime you would land on, and you apply it in whatever editor you use. Nothing 
 """
 import json, os, re, sys
 
-FILLER_ONLY = re.compile(r"^[\s,.-]*((um+|uh+|er+|ah+|so|okay|ok|right|yeah|like|anyway|basically|"
-                         r"actually|you know|i mean|let me see|hold on)[\s,.-]*)+$", re.I)
+# English and Turkish fillers. A cue is FILLER only when it is nothing BUT these.
+FILLER_ONLY = re.compile(r"^[\s,.…-]*((um+|uh+|er+|ah+|hmm+|so|okay|ok|right|yeah|like|anyway|basically|"
+                         r"actually|you know|i mean|let me see|hold on|"
+                         r"şey|yani|hani|işte|ee+|ı+h?|eee*|falan|neyse|tamam|aslında|bir saniye)[\s,.…-]*)+$", re.I)
+
+# A trim shorter than this is not worth an edit point - the cut itself costs more than it saves.
+MIN_CUT = 0.25
 
 def parse_ts(s):
     s = s.strip().replace(",", ".")
@@ -38,12 +44,13 @@ def load(path):
             cur[2].append(line.strip())
     return [(a, b, " ".join(t)) for a, b, t in cues if t]
 
-def norm(t): return re.sub(r"[^a-z ]", "", t.lower()).split()
+def norm(t): return re.sub(r"[^\w ]", "", t.lower()).split()
 
 def main():
     a = sys.argv[1:]
     as_json = "--json" in a; a = [x for x in a if x != "--json"]
     floor = float(a[a.index("--floor") + 1]) if "--floor" in a else 0.45
+    min_cut = float(a[a.index("--min-cut") + 1]) if "--min-cut" in a else MIN_CUT
     a = [x for x in a if not x.startswith("--") and not re.match(r"^[\d.]+$", x)]
     if not a or not os.path.exists(a[0]): print(__doc__); sys.exit(1)
     cues = load(a[0])
@@ -55,7 +62,7 @@ def main():
             cuts.append({"kind": "FILLER", "start": s, "end": e, "why": t.strip()[:48]})
         if i:
             gap = s - cues[i - 1][1]
-            if gap > floor:
+            if gap > floor and gap - floor >= min_cut:
                 keep = floor / 2
                 cuts.append({"kind": "DEAD", "start": round(cues[i - 1][1] + keep, 3),
                              "end": round(s - keep, 3), "why": f"{gap:.2f}s gap"})

@@ -14,6 +14,7 @@ An edit decision list from a timestamped transcript. It prints the cuts. You app
 ```bash
 python3 deadair.py transcript.srt              # srt, vtt or whisper json
 python3 deadair.py transcript.srt --floor 0.35 --json
+python3 deadair.py transcript.srt --min-cut 0.25  # trims shorter than this are not listed
 ```
 
 No transcript yet? Ask for one, or produce one first - `whisper`, `faster-whisper`, or the caption
@@ -23,9 +24,16 @@ track YouTube generates on an unlisted upload all work. Do not guess at timings.
 
 - **DEAD** - gaps longer than the floor, trimmed from the MIDDLE so both sides keep a breath.
   Cutting flush against speech is what makes a tightened take sound gasping.
-- **FILLER** - cues that are nothing but "um", "so yeah", "basically".
+- **FILLER** - cues that are nothing but "um", "so yeah", "basically" - and the Turkish ones, "şey",
+  "yani", "hani", "işte", "ıı".
 - **REPEAT** - a sentence restarted. Compared against the last cue that was actually speech, not
   the literal previous cue, because most retakes have an "um" between the two attempts.
+
+A dead-air trim shorter than `--min-cut` (0.25s by default) is not listed: it costs an edit point and
+saves nothing a viewer would notice.
+
+For a faceless voice-over, run it on the voice track before you lay footage: the cuts are clean there
+and the runtime it prints is the real runtime.
 
 ## What it will not do
 

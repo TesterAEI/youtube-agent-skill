@@ -16,9 +16,29 @@ An audit that lists twenty problems is a way of avoiding the one that matters. T
    on camera, the words they never use, who they are talking to, what they will not claim. If it
    does not exist, ask for **three of their own videos**, read or transcribe them, infer the voice,
    and write the file. A script in the wrong voice is worse than no script, because they have to
-   read it out loud.
+   read it out loud. A new or faceless channel with nothing to transcribe yet: start from the
+   closest file in `templates/examples/` (for example `critter-mechanics-voice.md` for a faceless
+   animal-science channel), say which one you used, and ask them to correct it after the first video.
 2. Never invent a number, a result or a source. If a figure would strengthen it and you do not have
    one, ask for it or write the line without it.
+
+## What you need, and what to do without it
+
+| input | what it unlocks | without it |
+| --- | --- | --- |
+| last 10 titles | the title set, `title.py` | ask for the channel URL and read the public page |
+| thumbnails (images) | the feed-size check | say the check was skipped; do not guess from titles |
+| first 15 s of 3 videos (transcript or captions) | `hookscore.py` | ask for the auto-captions, or skip and say so |
+| upload dates | rhythm | the public page shows them |
+| retention export | `/yt-retention` | skip; never infer retention from views |
+
+Run what the inputs allow and print a coverage line at the top: which of the five checks ran. An
+audit missing two checks is still useful if it says which two.
+
+```bash
+python3 ../yt-package/title.py last10.txt          # the set, ranked, with the shared shape visible
+python3 ../yt-script/hookscore.py first15s.txt     # one opening per line
+```
 
 ## What to look at, in this order
 
@@ -41,6 +61,21 @@ An audit that lists twenty problems is a way of avoiding the one that matters. T
 - What NOT to do yet, and why.
 
 Never open an audit with praise you do not mean, and never end one with a list of twenty things.
+
+## Faceless channels
+
+Replace "energy on camera" with the voice and the footage. The usual single fix on a faceless channel
+is one of three: the first visual is not the subject (a logo, a slow zoom on water), the voice-over
+starts after the picture, or every title has the same shape ("The X That Y"). Check those first.
+
+## Output shape
+
+```
+COVERAGE  titles yes · thumbnails no · hooks yes (3) · rhythm yes · retention no
+THE FIX   <one sentence> - this week: <one concrete action>
+WORKING   1. ... 2. ... 3. ...   (each names a specific video)
+NOT YET   <what to leave alone, and why>
+```
 
 ## The gate
 

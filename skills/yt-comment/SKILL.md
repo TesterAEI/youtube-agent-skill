@@ -17,9 +17,17 @@ decide whether a thread becomes a conversation other people read.
    on camera, the words they never use, who they are talking to, what they will not claim. If it
    does not exist, ask for **three of their own videos**, read or transcribe them, infer the voice,
    and write the file. A script in the wrong voice is worse than no script, because they have to
-   read it out loud.
+   read it out loud. A new or faceless channel with nothing to transcribe yet: start from the
+   closest file in `templates/examples/` (for example `critter-mechanics-voice.md` for a faceless
+   animal-science channel), say which one you used, and ask them to correct it after the first video.
 2. Never invent a number, a result or a source. If a figure would strengthen it and you do not have
    one, ask for it or write the line without it.
+
+## The input
+
+Comments pasted one per line, or as Studio shows them ("@handle · 2 hours ago" then the text), or a
+JSON export. Keep the handle with each comment so the reply list says who it answers. If the user
+pastes more than about 60, triage all of them but write replies only for the top 15.
 
 ## Triage first, always
 
@@ -39,6 +47,33 @@ Sort what the user pastes into four piles and say how many are in each before wr
 - One question back, only when it is real.
 - No emoji unless the user's own replies use them. Check their voice file.
 - Never promise a video you have not agreed to make.
+
+## What to hand back
+
+```
+TRIAGE  questions 3 · corrections 1 · praise 3 · bait 1
+REPEATS "how does the pistol shrimp do it" (2) - next video topic
+PIN     @handle: "<the question>" - because <how many people asked it>
+
+@handle  <their comment, shortened>
+  -> <your reply, under 30 words>
+...
+BAIT (no reply): @handle
+```
+
+## Corrections on a science channel
+
+A correction with a source you can open: check it, and if it is right, reply with thanks and the
+corrected fact, and add a pinned correction or a line in the description. A correction without a
+source: thank them and say you will check, nothing more. Never argue a number you cannot source in
+the reply itself.
+
+## Worked example
+
+"@reefnerd: Isn't it the pistol shrimp that makes the bubble, not the mantis shrimp?"
+-> "Both do! The pistol shrimp snaps a claw to make one; the mantis shrimp's club makes them as a
+side effect of the strike."
+(Correction pile only if they were right. Here they were half right, so it is a question.)
 
 ## The heart and the pin
 

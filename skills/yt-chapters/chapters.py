@@ -22,8 +22,34 @@ STOP = set("the a an of for to in on and or is are was were be been with this th
            "when where why not no yes do does did just really very like about into over out up down "
            "can could will would should have has had get got make made go going went one two".split())
 
+# Turkish function words, so a Turkish transcript is chaptered on content words too.
+STOP |= set("bir bu şu ve ile için ama çok daha gibi kadar sonra önce olan oldu olarak değil var yok "
+            "ben sen biz siz onlar onu bunu şunu neden nasıl peki yani şey işte hani kendi içinde".split())
+
+WORD = re.compile(r"[^\W\d_][\w']{3,}")   # any alphabet - Turkish ç ğ ı ö ş ü included
+
 def keywords(text):
-    return {w for w in re.findall(r"[a-z']{4,}", text.lower()) if w not in STOP}
+    return {w for w in WORD.findall(text.lower()) if w not in STOP}
+
+def words_in(text):
+    return [w for w in WORD.findall(text.lower()) if w not in STOP]
+
+def cap(w, turkish=False):
+    if turkish and w[:1] == "i": return "İ" + w[1:]
+    return w[:1].upper() + w[1:]
+
+def distinctive(chapter_text, other_text, n=3):
+    """Words frequent HERE and rare in the rest of the video - what makes this section this section."""
+    here, rest = words_in(chapter_text), words_in(other_text)
+    scores = {}
+    for w in set(here):
+        scores[w] = here.count(w) / (1 + rest.count(w))
+    picked = []
+    for w in sorted(scores, key=lambda w: (-scores[w], here.index(w))):
+        if any(w[:5] == p[:5] for p in picked): continue   # punch / punches
+        picked.append(w)
+        if len(picked) == n: break
+    return picked
 
 def mmss(t):
     t = int(t); h, m, s = t // 3600, (t % 3600) // 60, t % 60
@@ -53,23 +79,29 @@ def main():
         if all(abs(t - p) >= MIN for p in picked) and dur - t >= MIN:
             picked.append(t)
     picked.sort()
+    turkish = any(ch in " ".join(c[2] for c in cues).lower() for ch in "çğışöü")
     chapters = []
     for n, t in enumerate(picked):
         end = picked[n + 1] if n + 1 < len(picked) else dur
-        text = " ".join(c[2] for c in cues if c[0] >= t and c[1] <= end)
-        kw = [w for w in keywords(text)]
-        kw.sort(key=lambda w: -text.lower().count(w))
-        title = " ".join(w.capitalize() for w in kw[:3]) or "Section"
+        inside = [c for c in cues if c[0] >= t and c[1] <= end]
+        text = " ".join(c[2] for c in inside)
+        other = " ".join(c[2] for c in cues if not (c[0] >= t and c[1] <= end))
+        kw = distinctive(text, other)
+        title = " ".join(cap(w, turkish) for w in kw) or "Section"
+        opening = next((c[2] for c in inside if len(c[2].split()) >= 4), inside[0][2] if inside else "")
         chapters.append({"start": round(t, 2), "label": mmss(t), "draft_title": title,
-                         "seconds": round(end - t, 2)})
+                         "opening": opening[:90], "seconds": round(end - t, 2)})
     ok = len(chapters) >= 3 and chapters[0]["start"] == 0 and all(c["seconds"] >= MIN for c in chapters)
     if as_json:
         print(json.dumps({"valid": ok, "chapters": chapters}, indent=1)); return
     print()
-    for c in chapters: print(f"  {c['label']} {c['draft_title']}")
+    for c in chapters:
+        print(f"  {c['label']} {c['draft_title']}")
+        print(f"        opens: \"{c['opening']}\"")
     print(f"\n  {len(chapters)} chapters"
           f"{'' if ok else '  -- INVALID: YouTube needs 3+, a 00:00 first entry and 10s minimum each'}")
-    print("  Retitle every line before pasting. These are the topic words, not your words.\n")
+    print("  Retitle every line before pasting. The draft is the words that make each section")
+    print("  different from the rest; the 'opens' line is what the viewer hears first.\n")
 
 if __name__ == "__main__":
     main()

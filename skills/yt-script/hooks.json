@@ -1,6 +1,6 @@
 {
  "version": "1.0",
- "note": "21 hook formulas for YouTube. A YouTube hook is the first 15 seconds and it does three jobs: confirm the click the title promised, raise a question the viewer cannot close, and prove the payoff exists. A hook that only does the third is a summary and it leaks. Every formula here carries the shape, a worked example, the failure mode, and the patterns hookscore.py classifies transcribed speech against.",
+ "note": "21 hook formulas for YouTube. A YouTube hook is the first 15 seconds and it does three jobs: confirm the click the title promised, raise a question the viewer cannot close, and prove the payoff exists. A hook that only does the third is a summary and it leaks. Every formula here carries the shape, a worked example, the failure mode, and the patterns hookscore.py classifies transcribed speech against. Each formula also carries example_science: the same shape for a faceless animal-science channel, so the panel is calibrated on more than creator-advice hooks.",
  "rules": [
   "Confirm the title in the first sentence. A hook that ignores its own title is why people leave at 0:08.",
   "One idea. A hook carrying two promises keeps neither.",
@@ -14,11 +14,14 @@
    "name": "The Statistic",
    "shape": "A number the viewer did not know, stated flat, then the consequence.",
    "example": "97% of the people who start a channel quit before video 30. Here is what the other 3% do differently.",
+   "example_science": "A blue whale's heart can slow to 2 beats a minute on a deep dive. Here is how it stays alive down there.",
    "fails_when": "Dies if the number is vague or unverifiable. Say the source out loud.",
    "match": [
     "\\b\\d+(\\.\\d+)?\\s?%",
     "\\b\\d+ (out of|in) \\d+\\b",
-    "\\b\\d{2,}(,\\d{3})+\\b"
+    "\\b\\d{2,}(,\\d{3})+\\b",
+    "\\bas (few|many|much|little|fast|slow) as \\d+",
+    "\\b\\d+ (times|beats|degrees|metres|meters|km|miles|kg|tonnes) (a|per|an)\\b"
    ]
   },
   {
@@ -26,11 +29,13 @@
    "name": "Someone Else's Result",
    "shape": "A named person's outcome, then the mechanism.",
    "example": "This channel went from 400 subscribers to 200,000 in seven months on one format. I mapped it.",
+   "example_science": "This octopus escaped its tank at night, crossed the floor and slid down a drain to the sea. Here is how it found the route.",
    "fails_when": "Do not invent the number. If you cannot name the channel, use a different formula.",
    "match": [
     "\\bthis (channel|guy|creator|account)\\b",
     "\\bwent from .* to\\b",
-    "\\bin (a|one|two|three|\\d+) (week|month|year)s?\\b"
+    "\\bin (a|one|two|three|\\d+) (week|month|year)s?\\b",
+    "\\bthis (\\w+ ){0,2}(escaped|survived|learned|figured out|solved|outlived)\\b"
    ]
   },
   {
@@ -38,11 +43,16 @@
    "name": "The Mistake",
    "shape": "Name the error the viewer is probably making right now.",
    "example": "Your first 30 seconds are why nobody finishes your videos. It is not the topic.",
+   "example_science": "You probably think a chameleon changes colour to hide. Mostly, it is talking.",
    "fails_when": "Only works if the mistake is common and the viewer can check it in one second.",
    "match": [
     "\\byou('re| are) (probably |still )?(doing|making)\\b",
     "\\bthe (mistake|reason) (everyone|most people|nobody)\\b",
-    "\\bstop (doing )?\\b"
+    "\\bstop (doing )?\\b",
+    "\\b(are|is) why\\b",
+    "\\bit is not the\\b",
+    "\\byou (probably )?think\\b",
+    "\\bmost people think\\b"
    ]
   },
   {
@@ -50,6 +60,7 @@
    "name": "Contrarian Flip",
    "shape": "State the accepted advice, then reject it.",
    "example": "Everyone says post daily. I posted once a week for a year and tripled the channel.",
+   "example_science": "Everyone says goldfish have a three-second memory. They can remember a trained cue for months.",
    "fails_when": "Needs evidence in the next 15 seconds or it reads as contrarian for its own sake.",
    "match": [
     "\\beveryone (says|thinks|tells you)\\b",
@@ -62,6 +73,7 @@
    "name": "The Reveal",
    "shape": "Promise a specific thing will be shown, then show it.",
    "example": "I am going to show you the exact prompt, on screen, that wrote this video.",
+   "example_science": "I'm going to show you, in slow motion, the exact moment a chameleon's tongue leaves its mouth.",
    "fails_when": "You have to actually show it, early. A reveal at 8:00 is a retention cliff at 1:00.",
    "match": [
     "\\bI('m| am) going to show you\\b",
@@ -74,6 +86,7 @@
    "name": "The Superlative",
    "shape": "The single best/worst/fastest of a category.",
    "example": "This is the fastest way to turn one long video into thirty Shorts.",
+   "example_science": "This is the fastest punch in the animal kingdom, and it comes from a shrimp the size of your thumb.",
    "fails_when": "Superlatives are cheap. Earn it by naming what it beat.",
    "match": [
     "\\bthe (best|worst|fastest|easiest|only)\\b",
@@ -85,11 +98,14 @@
    "name": "The Clock",
    "shape": "Bound the payoff in time.",
    "example": "In the next six minutes you will have a working title, thumbnail and script for your next video.",
+   "example_science": "In the next 60 seconds you will see why a woodpecker can hit a tree 20 times a second without a concussion.",
    "fails_when": "The clock has to be true. Overrun it and the next video's hook is not believed.",
    "match": [
     "\\bin (the next )?\\d+ (seconds|minutes|hours)\\b",
     "\\bby the end of this video\\b",
-    "\\bunder \\d+\\b"
+    "\\bunder \\d+\\b",
+    "\\bin the next (\\d+|one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|twenty|thirty|fifty|sixty|hundred) (seconds|minutes|hours)\\b",
+    "\\byou will (have|see|know|understand)\\b"
    ]
   },
   {
@@ -97,6 +113,7 @@
    "name": "I Tried It",
    "shape": "First-person experiment with a stated cost.",
    "example": "I let an AI run my channel for 30 days. I did not touch the uploads.",
+   "example_science": "I tested every 'fastest animal' claim I could find against the research papers. Most of them are wrong.",
    "fails_when": "Needs a real cost - time, money, risk - or there is no stake.",
    "match": [
     "\\bI (tried|spent|tested|let|gave)\\b",
@@ -109,9 +126,11 @@
    "name": "The Question",
    "shape": "Ask the exact question the viewer typed into search.",
    "example": "Why do your videos die at 30 seconds when the topic is fine?",
+   "example_science": "Why don't a penguin's feet freeze to the ice it stands on all day?",
    "fails_when": "Must be the viewer's question, not yours. Pull it from your own comments.",
    "match": [
-    "^(why|how|what|when|should|can|do|does|is)\\b",
+    "^(why|how|what|when|should|can|does|is|are)\\b",
+    "^do (you|your|we|they|i)\\b",
     "\\?\\s*$"
    ]
   },
@@ -120,11 +139,13 @@
    "name": "Before and After",
    "shape": "Two states, one cut between them.",
    "example": "This was my thumbnail. This is my thumbnail now. Same video, four times the click-through.",
+   "example_science": "This was a caterpillar. Two weeks later it was soup inside its own chrysalis. Then it was a butterfly.",
    "fails_when": "Only works with a visual. Do not use it on a talking-head-only video.",
    "match": [
     "\\bbefore\\b.*\\bafter\\b",
     "\\bthis was\\b.*\\bthis is\\b",
-    "\\bused to\\b"
+    "\\bused to\\b",
+    "\\b(one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|twenty|thirty|fifty|sixty|hundred|\\d+) (weeks|days|hours|minutes|years) later\\b"
    ]
   },
   {
@@ -132,6 +153,7 @@
    "name": "The Teardown",
    "shape": "Take a real thing apart in public.",
    "example": "I pulled the nine most-viewed AI videos of the month and broke down what the titles share.",
+   "example_science": "I broke down the slow-motion footage of a falling cat, frame by frame. The twist happens before you can blink.",
    "fails_when": "Name what you pulled and how many. A teardown of one example is an anecdote.",
    "match": [
     "\\b(broke|break|breaking) (it )?down\\b",
@@ -145,6 +167,7 @@
    "name": "The Stack",
    "shape": "Two named tools combined into one outcome.",
    "example": "Claude plus your YouTube Studio export gives you next week's upload schedule in one prompt.",
+   "example_science": "A spring plus a latch gives a mantis shrimp a punch that no muscle on Earth could throw.",
    "fails_when": "Both tools must be nameable and the outcome must need both.",
    "match": [
     "\\b\\w+ (plus|\\+) \\w+\\b",
@@ -157,12 +180,15 @@
    "name": "The Warning",
    "shape": "A cost the viewer is about to pay.",
    "example": "Do not upload another video until you check this one setting.",
+   "example_science": "Do not pick up a blue-ringed octopus. It is the size of a golf ball and its venom can kill an adult.",
    "fails_when": "If the cost is small the hook is a lie. Reserve it.",
    "match": [
     "\\bdo not\\b",
     "\\bdon'?t (upload|post|publish|start)\\b",
     "\\bbefore you\\b",
-    "\\bstop\\b"
+    "\\bstop\\b",
+    "\\buntil you\\b",
+    "\\bdo not (pick|touch|eat|try|upload|post)\\b"
    ]
   },
   {
@@ -170,10 +196,12 @@
    "name": "The List",
    "shape": "A counted set, with the count in the first line.",
    "example": "Seven things I would do differently if I started a channel in 2026.",
+   "example_science": "Three animals that survive being frozen solid, and the trick each one uses to come back.",
    "fails_when": "The count must be exact and every item must be different in kind.",
    "match": [
     "^\\d+ \\w+",
-    "\\b(here are|these are) \\d+\\b"
+    "\\b(here are|these are) \\d+\\b",
+    "^(one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|twenty|thirty|fifty|sixty|hundred) (things|ways|reasons|mistakes|animals|facts|signs|creatures|tricks)\\b"
    ]
   },
   {
@@ -181,12 +209,16 @@
    "name": "The Receipt",
    "shape": "Show the artifact first, explain second.",
    "example": "This is the analytics page. This video did 40% of the channel's watch time. Here is why.",
+   "example_science": "This is the high-speed footage. The club moves so fast that the water around it boils.",
    "fails_when": "Requires a real screenshot. A described receipt is not a receipt.",
    "match": [
     "\\bthis is (the|my)\\b",
     "\\bscreenshot\\b",
     "\\bproof\\b",
-    "\\breceipts?\\b"
+    "\\breceipts?\\b",
+    "\\banalytics\\b",
+    "\\bthis video did\\b",
+    "\\b(footage|slow[- ]motion|x-ray|scan|recording)\\b"
    ]
   },
   {
@@ -194,11 +226,13 @@
    "name": "The Insider",
    "shape": "Information from inside a system.",
    "example": "YouTube tells you which videos are underperforming. Almost nobody opens the report.",
+   "example_science": "Almost nobody knows a tardigrade dries itself out on purpose, and that is how it survives space.",
    "fails_when": "Do not claim insider access you do not have.",
    "match": [
     "\\b(nobody|almost nobody|most people) (knows?|opens?|uses?)\\b",
     "\\bhidden\\b",
-    "\\bburied\\b"
+    "\\bburied\\b",
+    "\\balmost nobody\\b"
    ]
   },
   {
@@ -206,6 +240,7 @@
    "name": "The Impossible Claim",
    "shape": "State something that sounds untrue, then prove it.",
    "example": "You can write, title, thumbnail and schedule a week of videos without opening a single editor.",
+   "example_science": "A gecko can hang from glass by one toe without glue, suction or hooks.",
    "fails_when": "The proof has to start within 20 seconds or it reads as clickbait.",
    "match": [
     "\\bwithout\\b",
@@ -219,12 +254,16 @@
    "name": "The Comparison",
    "shape": "Two named options, one winner.",
    "example": "I wrote the same video three ways. One of them held 62% and the other two did not.",
+   "example_science": "Cheetah versus pronghorn: one wins the sprint, the other wins every race over a mile.",
    "fails_when": "Say the losing option out loud. A comparison with no loser is an advert.",
    "match": [
     "\\bvs\\.?\\b",
     "\\bversus\\b",
     "\\bwhich (one )?(is|wins)\\b",
-    "\\bsame .* (three|two) ways\\b"
+    "\\bsame .* (three|two) ways\\b",
+    "\\bone of them\\b",
+    "\\bthe other (two|one)\\b",
+    "\\bone wins\\b"
    ]
   },
   {
@@ -232,11 +271,14 @@
    "name": "The Origin",
    "shape": "Where a result actually came from.",
    "example": "Every video on this channel starts in the same 12-line file. Here it is.",
+   "example_science": "It all started with a beetle that sprays boiling chemicals out of its rear end.",
    "fails_when": "Works once per channel. It is a reveal about you, and you only have one.",
    "match": [
     "\\bevery (video|post) .* starts\\b",
     "\\bit all (starts|started)\\b",
-    "\\bthe (real )?reason\\b"
+    "\\bthe (real )?reason\\b",
+    "\\bthe same [\\w-]+ (file|place|question|idea)\\b",
+    "\\bhere it is\\b"
    ]
   },
   {
@@ -244,12 +286,15 @@
    "name": "The Deadline",
    "shape": "Something is changing on a date.",
    "example": "The old description format stops mattering this month. Here is what replaces it.",
+   "example_science": "For the first time, a living colossal squid was filmed in the deep sea. Here is what the footage shows.",
    "fails_when": "Only use with a real, checkable date. This is the fastest formula to lose trust with.",
    "match": [
     "\\b(this|next) (week|month|year)\\b",
     "\\bis changing\\b",
     "\\bno longer\\b",
-    "\\bas of\\b"
+    "\\bas of\\b",
+    "\\bfor the first time\\b",
+    "\\bjust (found|discovered|filmed)\\b"
    ]
   },
   {
@@ -257,11 +302,13 @@
    "name": "The Direct Address",
    "shape": "Name the exact viewer in the first six words.",
    "example": "If you have under a thousand subscribers, this is the only video you need this week.",
+   "example_science": "If you have ever watched a cat land on its feet, you have seen physics that took scientists decades to explain.",
    "fails_when": "Narrow beats broad. 'If you make videos' addresses nobody.",
    "match": [
     "^if you\\b",
     "\\bfor (anyone|everyone|people) who\\b",
-    "\\byou specifically\\b"
+    "\\byou specifically\\b",
+    "^if you (have|are|run|own|keep|ever)\\b"
    ]
   }
  ]

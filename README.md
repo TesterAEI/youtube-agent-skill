@@ -18,7 +18,7 @@ channel, not by how big the channel is.
 Paste this into Claude:
 
 ```
-https://github.com/Jakeschincariol/youtube-agent-skill
+https://github.com/testeraei/youtube-agent-skill
 
 Install this skill, then confirm /yt-script works.
 ```
@@ -26,26 +26,29 @@ Install this skill, then confirm /yt-script works.
 Or do it yourself, in Claude Code:
 
 ```bash
-git clone https://github.com/Jakeschincariol/youtube-agent-skill.git
+git clone https://github.com/testeraei/youtube-agent-skill.git
 cp -r youtube-agent-skill/skills/yt-* ~/.claude/skills/
 ```
 
 Or as a plugin:
 
 ```
-/plugin marketplace add Jakeschincariol/youtube-agent-skill
+/plugin marketplace add testeraei/youtube-agent-skill
 /plugin install youtube-agent
 ```
 
 Project-local instead of global: copy the same folders into your repo's `.claude/skills/`. No Claude
-Code at all? Paste any single `SKILL.md` at the top of a chat and it runs as a mode. You lose the six
-Python tools, which is most of the point of `/yt-script`, `/yt-retention` and `/yt-edit`, but the
-rest works.
+Code at all? Paste any single `SKILL.md` at the top of a chat and it runs as a mode. You lose the eight
+Python tools, which is most of the point of `/yt-script`, `/yt-retention`, `/yt-edit` and
+`/yt-shorts`, but the rest works.
 
 Then spend ten minutes on [`templates/voice.md`](templates/voice.md). Copy it to
 `~/.claude/youtube/voice.md` and fill it in, or send Claude three of your own videos and say "write
 my voice.md from these". Every skill reads that file. It matters more here than anywhere else,
-because you have to say the words out loud.
+because you have to say the words out loud. Faceless or brand new, with nothing to transcribe? Start
+from a filled-in example in [`templates/examples/`](templates/examples/) -
+[`critter-mechanics-voice.md`](templates/examples/critter-mechanics-voice.md) is a faceless
+animal-science Shorts channel.
 
 ## The eleven
 
@@ -63,7 +66,7 @@ because you have to say the words out loud.
 | `/yt-chapters` | Chapters from a transcript, validated against YouTube's own rules so they render. |
 | `/yt-audit` | The whole channel, ending in ONE fix rather than twenty. |
 
-## The six tools
+## The eight tools
 
 Every one of these runs on a clean Python 3 with no dependencies. They are the reason the skills are
 not just prompts.
@@ -75,7 +78,14 @@ python3 skills/yt-edit/deadair.py transcript.srt               # edit decision l
 python3 skills/yt-chapters/chapters.py transcript.srt          # validated chapters
 python3 skills/yt-retention/retention.py retention.csv         # where they left, and why
 python3 skills/yt-viral/swipe.py collected.json --min 2.0      # outliers by own-channel multiple
+python3 skills/yt-viral/swipe.py ch1.json ch2.json --shorts    # yt-dlp -J output, Shorts only
+python3 skills/yt-shorts/shorts.py transcript.srt              # the self-contained Shorts inside
+python3 skills/yt-seo/seo.py --title "..." --desc d.txt --query "..."   # the query test
 ```
+
+Tests: `python3 tests/run_tests.py` runs all eight tools against one faceless animal-science video
+(transcripts in SRT, VTT and Whisper JSON, three retention export shapes, a niche file and a yt-dlp
+playlist) and checks the numbers.
 
 ## The fine print
 
@@ -86,8 +96,11 @@ pack different from the LinkedIn and Instagram ones, where posting is not availa
 still not built here: every skill ends in a block you copy and a question — ship it, or change it?
 Anything that claims to run your channel unattended should be read with that distinction in mind.
 
-**`hookscore.py` is a heuristic, not a predictor.** The panel was built and calibrated against 74
-real short-form hooks (the first 15 seconds of auto-captions, top-8 and bottom-8 by views across
+**`hookscore.py` is a heuristic, not a predictor.** The verdict is the two strongest content
+properties plus a share of the weakest, because real hooks win on two or three properties, not five.
+The 21 formulas each carry a creator-advice example and an animal-science example; the tests require
+at least 15 of each set to score WORKABLE or better and every "welcome back" opener to stay under 30.
+The panel was originally built against 74 real short-form hooks (the first 15 seconds of auto-captions, top-8 and bottom-8 by views across
 five channels). It separates deliberately bad hooks from real ones well. It separates a given
 creator's hits from their own misses barely at all. A low score is a reason to look again; a high
 score is not a promise.
